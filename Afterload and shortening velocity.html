@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterload and shortening velocity</title>
+<meta name="claude:search" content="Interactive cardiac physiology simulation of afterload and contraction velocity. Two heart muscle fibres lift different loads side by side while a force–velocity curve and a results table show why a heavier load means later, slower and smaller shortening. Sliders set pressure, radius, wall thickness, contractility and preload, with heart failure, hypertension and aortic stenosis presets and a Laplace wall stress cross-section. White and cream page in red and blue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a1a);--card:light-dark(#f4efe8,#2a2725);--ink:light-dark(#241c1a,#f3ece6);--dim:light-dark(#675b55,#b9aca4);--ln:light-dark(#d6cbc0,#4b4440);--now:light-dark(#c0281c,#ff7f6b);--ref:light-dark(#2559ad,#86aef5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0 auto;max-width:1500px;padding:12px max(12px,1.6vw);background:var(--bg);color:var(--ink);font:16px/1.35 'Red Hat Text',system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;min-height:660px}
+h1,h2{font-family:'Red Hat Display',system-ui,sans-serif;line-height:1.1;margin:0}h1{font-size:clamp(20px,2.3vw,30px)}h2{font-size:19px}p{margin:0}
+button{transition:background-color .25s,color .25s,border-color .25s;font:500 15px/1.15 'Red Hat Text',system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--ln);border-radius:8px;min-height:44px;padding:0 13px;cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
+svg text{fill:var(--ink);font-size:13px}.h{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+header,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;flex-wrap:nowrap}.row{gap:6px}
+#go{background:var(--now);color:var(--bg);border-color:var(--now);font-weight:700;min-width:104px}
+main{display:grid;gap:10px;grid-template:"m c" minmax(0,1fr) "r r" 148px "s o" auto/minmax(0,1fr) minmax(0,1fr)}
+main>section{background:var(--card);border-radius:10px;position:relative}main svg{position:absolute;inset:0;width:100%;height:100%}
+#m{grid-area:m}#c{grid-area:c}#r{grid-area:r}#s{grid-area:s}#o{grid-area:o}
+#cv{cursor:ew-resize;touch-action:none}
+#s,#o{padding:10px 14px;overflow:hidden}#s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 18px;align-content:space-evenly}
+label{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:6px;font-size:14px;font-weight:700}output{font-weight:400;font-variant-numeric:tabular-nums}
+input{width:100%;height:30px;margin:0;accent-color:var(--now);cursor:pointer}#s button{align-self:center}
+table{width:100%;height:100%;border-collapse:collapse;line-height:1.25;font-variant-numeric:tabular-nums;font-size:15px}th{font-weight:400;text-align:left}thead th{font-weight:700;font-size:14px}td,thead th+th{text-align:right;padding-left:8px}td{font-weight:700;white-space:nowrap}tbody tr{border-top:1px solid var(--ln)}.a{color:var(--ref)}.b{color:var(--now)}
+#say{min-height:2.7em;display:flex;align-items:center}#say b{margin-right:.3em}
+#r{display:flex;align-items:center;gap:10px;padding:0 16px}#rb{position:relative;flex:none;width:136px;height:136px}
+#eq{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.5vw,24px);font-size:clamp(17px,1.7vw,23px);font-weight:700;line-height:1.1}
+.q{display:flex;align-items:center;gap:8px}.q small{display:block;font-size:14px;font-weight:500;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
+.big{font-size:1.5em;font-weight:400}.fr{display:grid;justify-items:center}.fr>div{display:flex;align-items:center;gap:clamp(8px,1vw,16px);height:66px;padding:0 10px}.fr>div:first-child{border-bottom:2.5px solid var(--ink)}
+.ar{flex:none;width:26px;height:58px;display:flex;align-items:center;justify-content:center}.ar i{display:block;width:var(--w,14px);height:var(--a,3px);background:var(--k,var(--dim));transition:background-color .35s}
+.ar.up i,.ar.dn i{clip-path:polygon(50% 0,100% var(--hd),70% var(--hd),70% 100%,30% 100%,30% var(--hd),0 var(--hd))}.ar.dn i{transform:scaleY(-1)}.tall{height:112px;width:34px}
+#key{flex:none;width:150px;font-size:14px;line-height:1.35;color:var(--dim)}#key b{color:var(--now)}#key b+b{color:var(--lo)}
+@media(max-width:1099px){#key{display:none}}
+@media(max-width:959px){#r{padding:0 8px;gap:4px}#rb{width:112px;height:112px}#eq{font-size:16px;gap:7px}.q{gap:4px}.q>span:first-child{white-space:nowrap}.fr>div{padding:0 4px;gap:6px}.tall{width:28px}}
+@media(max-width:599px){#r{flex-direction:column;padding:12px 8px;gap:4px}#eq{flex-wrap:wrap;gap:4px 10px}.tall{height:58px;width:26px}#key{display:block;width:auto;text-align:center}.fr>div{gap:6px;padding:0 4px}}
+:root{--lo:light-dark(#1d7a5f,#63cfae)}
+dialog{max-width:600px;max-height:92%;overflow:auto;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:24px;line-height:1.5}dialog::backdrop{background:#0008}dialog p{margin:12px 0}#who{background:var(--card);border-radius:8px;padding:12px 14px}#who b{display:block;font-size:19px}
+@media(max-width:959px){main{grid-template:"m c" minmax(0,1fr) "r r" 148px "s s" auto "o o" auto/minmax(0,1fr) minmax(0,1fr)}#s{padding:8px 12px}#o{padding:4px 12px}table{font-size:14px}}
+@media(max-width:599px){header{flex-wrap:wrap}#ps button{padding:0 10px;font-size:14px}body{height:auto;gap:8px;padding:10px 12px}main{grid-template:"m m" 270px "c c" 240px "r r" auto "s s" auto "o o" auto/minmax(0,1fr) minmax(0,1fr)}#s{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}td,th{padding-block:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>Afterload and shortening velocity</h1><div class="row" style="flex:none;flex-wrap:nowrap"><button id="go">Contract</button><button id="rep" aria-pressed="true">Repeat</button><button id="abt">About</button></div></header>
+<div class="row" id="ps" role="group" aria-label="Conditions"></div>
+<main>
+<section id="m"><svg id="mu" role="img" aria-label="Two heart muscle fibres each lifting a load"></svg></section>
+<section id="c"><svg id="cv" tabindex="0" aria-label="Force–velocity curve. Drag the red dot, or use the left and right arrow keys, to change the load"></svg></section>
+<section id="r"><div id="rb"><svg id="ri" role="img" aria-label="Left ventricle cross-section showing radius and wall thickness"></svg></div><div id="eq"><span class="q"><span>Afterload<small id="pA"></small></span><span class="ar tall" id="aA"><i></i></span></span><span class="big">∝</span><span class="q"><span>Wall stress<small id="pS"></small></span><span class="ar tall" id="aS"><i></i></span></span><span class="big">∝</span><div class="fr"><div><span class="q"><span>Pressure<small id="pP"></small></span><span class="ar" id="aP"><i></i></span></span><span>×</span><span class="q"><span>radius<small id="pR"></small></span><span class="ar" id="aR"><i></i></span></span></div><div><span class="q"><span>Wall thickness<small id="pH"></small></span><span class="ar" id="aH"><i></i></span></span></div></div></div><p id="key"></p></section>
+<section id="s"></section>
+<section id="o"><table><thead><tr><th></th><th class="a" id="na"></th><th class="b" id="nb"></th></tr></thead><tbody id="tb"></tbody></table></section>
+</main>
+<p id="say" role="status"></p>
+<dialog id="dlg"><h2>About</h2><p id="who"><b>Dr Mohammed Abdulla</b>Department of Physiology<br>University College Cork, Ireland</p>
+<p>A teaching model, not for clinical use. Afterload is taken as wall stress from the law of Laplace: afterload ∝ wall stress ∝ (pressure × radius) ÷ wall thickness. The mmHg values use the full form for a sphere, which also divides by 2; that constant does not affect comparisons.</p>
+<p>Each fibre first builds tension without shortening. It shortens only once its tension matches the load, at a speed set by a Hill force–velocity curve, and stops when it can no longer hold the load. Contractility raises both the maximum velocity and the maximum force. Preload raises the maximum force but not the maximum velocity.</p>
+<p>The size and timing of the effects are illustrative. Load is held constant during each contraction, whereas in the heart wall stress falls as the ventricle empties. Motion is slowed eight times.</p><button id="cls">Close</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),NS=['P','R','H','C','L'];
+const S=[['P','LV pressure','mmHg',40,260,5],['R','LV radius','cm',1.5,4.5,.1],['H','Wall thickness','cm',.5,2,.1],['C','Contractility','%',40,200,5],['L','Preload (length)','%',85,115,1]];
+const PR={Normal:[120,2.5,1,100,100],'Light load':[60,2.5,1,100,100],'Sudden hypertension':[190,2.5,1,100,100],HFpEF:[160,2.4,1.3,100,100],HFrEF:[115,3.6,.9,50,108],'Aortic stenosis':[200,2.4,1.5,110,100]};
+const WHY={'Light load':'Low pressure means low wall stress, so the fibre lifts early and shortens fast.','Sudden hypertension':'Pressure has risen but the wall has not had time to thicken, so stress is high and shortening is slow.',HFpEF:'Pressure is high, but the thick wall brings stress back to about normal. Shortening velocity is kept; the problem is a stiff ventricle that fills poorly.',HFrEF:'Two problems at once: a wide, thin ventricle raises wall stress, and weak muscle lowers the whole curve.','Aortic stenosis':'Pressure is very high, yet the thick wall keeps stress near normal. This is how hypertrophy compensates.'};
+const obj=a=>Object.fromEntries(NS.map((k,i)=>[k,a[i]])),K=4,VM=2.6,TE=.6,SLOW=8;
+let cur=obj(PR['Sudden hypertension']),ref=obj(PR.Normal),nb='Sudden hypertension',na='Normal',rep=true,t=0,run=false,hold=0,A,B,G,drag=false;
+// Fibre model. s: wall stress (mmHg). F0: greatest force at this length and contractility. Hill curve gives velocity as a share of normal Vmax.
+function fibre(p){
+ const s=p.P*p.R/2/p.H,c=p.C/100,L=p.L/100,F0=450*Math.pow(c,.3)*(1+1.6*(L-1)),vm=Math.pow(c,.4),v=(g,F=F0)=>{const f=g/F;return f>=1||F<=0?0:vm*(1-f)/(1+K*f)};
+ const act=u=>u<.09?Math.sin(Math.PI/2*u/.09):u<.26?1:Math.max(0,1-(u-.26)/.12),X=[],F=[],dt=.001;let x=0,on=null,off=null,mx=0;
+ for(let i=0;i<=TE/dt;i++){const u=i*dt,cap=F0*act(u)*(1-x/.42);X.push(x);
+  if(cap>s&&off===null){if(on===null)on=u;x+=v(s,cap)*VM*dt;F.push(s)}else{if(on!==null&&off===null)off=u;F.push(on===null?cap:s*Math.max(0,x/mx||0));if(off!==null)x=Math.max(0,x-x*dt/.045)}
+  mx=Math.max(mx,x)}
+ return{p,s,F0,vm,v,X,F,on,off,mx,vel:v(s),at:u=>{const i=Math.min(X.length-1,Math.max(0,Math.round(u/dt)));return{x:X[i],F:F[i],ph:on===null?(act(u)>0?'Cannot lift':'At rest'):u<on?(u>0?'Building tension':'At rest'):u<off?'Shortening':X[i]>.004?'Relaxing':'At rest'}}};
+}
+const T=(x,y,s,a='start',e='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${e}>${s}</text>`,B7='font-weight="700"',dim=i=>[$(i).clientWidth,$(i).clientHeight];
+const same=()=>NS.every(k=>cur[k]===ref[k]);
+// vc and vr are the values on screen; they ease towards cur and ref, so every change glides.
+let vc=null,vr=null,fc,fr0,mt=1,dur=0,held=null;const lerp=(a,b,k)=>Object.fromEntries(NS.map(n=>[n,a[n]+(b[n]-a[n])*k]));
+function muscles(){
+ const[w,h]=dim('mu'),floor=h-34,top=34,full=(floor-top)*.56;if(w<50)return;let o=`<rect x="${w*.06}" y="${top-7}" width="${w*.88}" height="7" rx="2" fill="var(--dim)"/><path d="M${w*.06} ${floor}H${w*.94}" stroke="var(--ink)" stroke-width="3"/>`;
+ [[A,w*.28,'var(--ref)',na],[B,w*.72,'var(--now)',nb]].forEach(([m,x,c,n])=>{
+  const q=m.at(t),L0=full*m.p.L/100,L=L0*(1-q.x),fw=Math.min(50,w*.13)*Math.pow(1/(1-q.x),.5),k=cl(m.s/330,.05,1.25),ww=Math.min(w*.4,34+k*52),hw=22+k*(floor-top)*.2,lift=L0*q.x,wy=floor-hw-lift,te=cl(q.F/330,0,1);
+  let z='';for(let i=1;i<14;i++)z+=`M${x-fw/2+2} ${top+L*i/14}h${fw-4}`;
+  o+=`<rect x="${x-fw/2}" y="${top}" width="${fw}" height="${L}" rx="${Math.min(12,fw/3)}" fill="light-dark(hsl(8 ${45+te*35}% ${74-te*24}%),hsl(8 ${35+te*40}% ${38+te*18}%))"/><path d="${z}" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/><ellipse cx="${x}" cy="${top+L/2}" rx="${fw*.2}" ry="${L*.07}" fill="#5b2a63" opacity=".75"/>
+  <path d="M${x-fw/2-14} ${top+L0}h${fw+28}" stroke="var(--dim)" stroke-dasharray="3 3"/><path d="M${x} ${top+L}V${wy}" stroke="var(--ink)" stroke-width="2"/>
+  <path d="M${x-ww/2} ${wy+hw}l6 ${-hw}h${ww-12}l6 ${hw}Z" fill="${c}"/><text x="${x}" y="${wy+hw/2+5}" text-anchor="middle" style="fill:var(--bg)" ${B7}>${m.s.toFixed(0)}</text>`;
+  if(lift>.5)o+=T(x+fw/2+8,top+L+4,'−'+(q.x*100).toFixed(0)+'%','start','class="h" '+B7);
+  o+=T(x,17,n,'middle',`${B7} style="fill:${c}"`)+T(x,h-12,q.ph,'middle')});
+ $('mu').innerHTML=o;
+}
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+function curve(){
+ const[w,h]=dim('cv'),l=40,r=w-12,b=h-40,tp=14,xm=Math.max(520,B.s*1.08,A.s*1.08),ym=Math.max(1.08,A.vm*1.08,B.vm*1.08),x=s=>l+(r-l)*s/xm,y=v=>b-(b-tp)*v/ym;if(w<50)return;G={x0:l,k:(r-l)/xm};
+ const p=m=>'M'+Array.from({length:81},(_,i)=>{const s=m.F0*i/80;return x(s).toFixed(1)+' '+y(m.v(s)).toFixed(1)}).join('L');let o='';
+ for(let s=0;s<=xm;s+=100)o+=`<path d="M${x(s)} ${tp}V${b}" stroke="var(--ln)"/>`+(s%200?'':T(x(s),b+16,s,'middle'));
+ o+=T((l+r)/2,h-7,w>300?'Afterload: wall stress (mmHg)':'Wall stress (mmHg)','middle')+`<text transform="translate(16 ${(b+tp)/2}) rotate(-90)" text-anchor="middle">${b>190?'Shortening velocity':'Velocity'}</text>`;
+ const diff=Math.abs(vc.C-vr.C)>.01||Math.abs(vc.L-vr.L)>.01;
+ o+=`<path d="${p(A)}" fill="none" stroke="var(--ref)" stroke-width="2.5"/>`+(diff?`<path d="${p(B)}" fill="none" stroke="var(--now)" stroke-width="3.5"/>`:'');
+ [[A,'ref',7],[B,'now',10]].forEach(([m,c,k])=>o+=`<path d="M${x(m.s)} ${b}V${y(m.vel)}H${l}" fill="none" stroke="var(--${c})" stroke-dasharray="3 4"/>${k>9?`<circle cx="${x(m.s)}" cy="${y(m.vel)}" r="19" fill="var(--now)" opacity=".2"/>`:''}<circle cx="${x(m.s)}" cy="${y(m.vel)}" r="${k}" fill="var(--${c})" stroke="var(--card)" stroke-width="2"/>`);
+ o+=T(l+8,tp+8,'Vmax (no load)','start','class="h"')+T(r,b-32,'F₀: too heavy to lift','end','class="h"')+T(r,tp+8,w>300?'Drag the red dot':'Drag dot','end','class="h" style="fill:var(--dim)"');
+ $('cv').innerHTML=o;
+}
+function ring(){
+ const[w,h]=dim('ri');if(w<50)return;const k=(Math.min(w,h)/2-3)/6,cx=w/2,cy=h/2,p=vc,q=vr;
+ let o=`<circle cx="${cx}" cy="${cy}" r="${Math.min(6.1,p.R+p.H)*k}" fill="var(--now)"/><circle cx="${cx}" cy="${cy}" r="${p.R*k}" fill="light-dark(#f3d9d3,#51211c)"/>`;
+ if(NS.some(n=>Math.abs(p[n]-q[n])>.001))o+=[q.R+q.H,q.R].map(v=>`<circle cx="${cx}" cy="${cy}" r="${v*k}" fill="none" stroke="var(--ref)" stroke-width="2" stroke-dasharray="5 4"/>`).join('');
+ o+=`<path d="M${cx} ${cy}h${p.R*k}" stroke="var(--ink)" stroke-width="2"/>`+T(cx+p.R*k/2,cy-5,'r','middle',B7);
+ $('ri').innerHTML=o;
+}
+// Arrows: direction and length show the change from the comparison heart, on a log scale so doubling and halving look equal.
+function arrow(id,now,was,sign,max){
+ const x=now/was,g=Math.log2(x),e=$('a'+id),i=e.firstChild,z=Math.abs(x-1)<.005,grow=Math.min(1,Math.abs(g)/.1),a=Math.min(max,3+11*grow+Math.abs(g)*max*.62),wd=cl(14+Math.abs(g)*12,14,max>60?34:26);
+ e.className=e.className.replace(/ (up|dn)/g,'')+(z?'':g>0?' up':' dn');
+ for(const[k,v]of[['--a',z?'3px':a+'px'],['--w',z?'14px':wd+'px'],['--hd',Math.min(a*.55,wd*.75)+'px'],['--k',z?'var(--dim)':g*sign>0?'var(--now)':'var(--lo)']])i.style.setProperty(k,v);
+ $('p'+id).textContent=z?'no change':(x>1?'+':'−')+Math.abs((x-1)*100).toFixed(0)+'%';
+}
+function eq(){const m=innerWidth<600?56:108;arrow('A',B.s,A.s,1,m);arrow('S',B.s,A.s,1,m);arrow('P',vc.P,vr.P,1,56);arrow('R',vc.R,vr.R,1,56);arrow('H',vc.H,vr.H,-1,56);
+ $('key').innerHTML=`Arrows show the change from ${na}. <b>Red raises</b> afterload, <b>green lowers</b> it.`}
+function say(A,B){
+ if(same())return'Both fibres are the same. Pick a condition, or drag the red dot, to change one.';
+ const f=B.mx<.002,d=B.vel/A.vel-1,w=NS.some(k=>cur[k]!=PR[nb]?.[NS.indexOf(k)])?'':WHY[nb]||'';
+ return f?'<b>The load is above the greatest force this fibre can make.</b> Tension rises but nothing moves: the contraction is isometric.':`<span><b class="b">${Math.abs(d)<.08?'About the same velocity.':`${Math.abs(d*100).toFixed(0)}% ${d<0?'slower':'faster'} than ${na.toLowerCase().replace('hfp','HFp').replace('hfr','HFr')}.`}</b>${w||(B.s>A.s*1.03?'Higher wall stress: the fibre spends longer building tension, then shortens more slowly and less far.':B.s<A.s*.97?'Lower wall stress: the fibre lifts sooner, shortens faster and goes further.':'Wall stress is similar, so any difference comes from the muscle: its contractility or starting length.')}</span>`;
+}
+const frame=()=>muscles();
+function paint(){
+ A=fibre(vr);B=fibre(vc);
+ S.forEach(x=>{const k=x[0],v=k==held?cur[k]:vc[k];if(k!=held)$(k).value=v;$('o'+k).textContent=(x[5]<1?v.toFixed(1):v.toFixed(0))+(x[2]=='%'?'%':' '+x[2])});
+ $('tb').innerHTML=[['Wall stress (afterload)',m=>m.s.toFixed(0)+' mmHg'],['Shortening velocity',m=>(m.vel*100).toFixed(0)+'% of Vmax'],['Starts to shorten at',m=>m.on===null?'never':(m.on*1000).toFixed(0)+' ms'],['Total shortening',m=>(m.mx*100).toFixed(1)+'%']].map(r=>`<tr><th>${r[0]}</th><td class="a">${r[1](A)}</td><td class="b">${r[1](B)}</td></tr>`).join('');
+ curve();ring();eq();frame();
+}
+function upd(ms=800){
+ const adj=PR[nb]&&NS.every((k,i)=>cur[k]===PR[nb][i]);[...$('ps').children].forEach(b=>b.setAttribute('aria-pressed',adj&&b.dataset.k==nb));if(!adj)nb='Adjusted';
+ $('na').textContent=na;$('nb').textContent=nb;
+ const h=say(fibre(ref),fibre(cur));if($('say').dataset.h!==h){$('say').dataset.h=h;$('say').innerHTML=h;if(ms>300&&!calm)$('say').animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'})}
+ if(!vc||calm){vc={...cur};vr={...ref};mt=1;paint()}else{fc=vc;fr0=vr;mt=0;dur=ms}
+ if(!run&&!calm){t=0;hold=0;run=true} // a beat already in progress carries on rather than restarting
+ try{localStorage.afterload=JSON.stringify(state())}catch(e){}
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,state=()=>({cur,ref,na,nb,rep});
+$('ps').innerHTML=Object.keys(PR).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('s').innerHTML=S.map(s=>`<label for="${s[0]}">${s[1]}<output id="o${s[0]}"></output><input type="range" id="${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}"></label>`).join('')+'<button id="pin">Compare against this</button>';
+$('ps').onclick=e=>{const k=e.target.dataset.k;if(k){held=null;nb=k;cur=obj(PR[k]);if(k=='Normal'){ref={...cur};na=k}upd()}};
+$('s').oninput=e=>{held=e.target.id;cur={...cur,[held]:+e.target.value};upd(180)};
+$('pin').onclick=()=>{ref={...cur};na=nb=='Adjusted'?'Comparison':nb;upd()};
+$('go').onclick=()=>{t=0;hold=0;run=true};$('rep').onclick=()=>{rep=!rep;$('rep').setAttribute('aria-pressed',rep);if(rep){t=0;run=true}};
+$('abt').onclick=()=>$('dlg').showModal();$('cls').onclick=()=>$('dlg').close();
+// Dragging along the curve sets the load by changing pressure; radius and wall stay as they are.
+const load=s=>{cur={...cur,P:cl(Math.round(s*2*cur.H/cur.R/5)*5,40,260)};held=null;upd(180)},cv=$('cv');
+const mv=e=>load((e.clientX-cv.getBoundingClientRect().left-G.x0)/G.k);
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);drag=true;mv(e)};cv.onpointermove=e=>{if(drag)mv(e)};cv.onpointerup=cv.onpointercancel=()=>drag=false;
+cv.onkeydown=e=>{const d={ArrowRight:5,ArrowLeft:-5}[e.key];if(d){e.preventDefault();cur={...cur,P:cl(cur.P+d,40,260)};held=null;upd(180)}};
+let pv=0;const fr=n=>{const dt=Math.min(.1,(n-pv)/1000);pv=n;if(mt<1){mt=Math.min(1,mt+dt*1000/dur);const e=dur>300?mt*mt*(3-2*mt):1-(1-mt)**2;vc=mt<1?lerp(fc,cur,e):{...cur};vr=mt<1?lerp(fr0,ref,e):{...ref};paint()}if(run){if(t<TE){t=Math.min(TE,t+dt/SLOW);frame()}else if((hold+=dt)>.8){hold=0;if(rep)t=0;else run=false}}requestAnimationFrame(fr)};
+const start=s=>{const ok=o=>o&&S.every(x=>o[x[0]]>=x[3]&&o[x[0]]<=x[4]),nm=k=>PR[k]||k=='Comparison'||k=='Adjusted';if(s&&ok(s.cur)&&ok(s.ref)&&nm(s.na)&&nm(s.nb)){({cur,ref,na,nb}=s);rep=s.rep!==false}$('rep').setAttribute('aria-pressed',rep);upd();const ro=new ResizeObserver(paint);['mu','cv'].forEach(i=>ro.observe($(i)));requestAnimationFrame(fr)};
+let sv=null;try{sv=JSON.parse(localStorage.afterload||'null')}catch(e){}
+const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(d=>start(d?.cur?d:sv)):start(sv);
+window.__f=k=>fibre(obj(PR[k]));
+}
+</script></body></html>
